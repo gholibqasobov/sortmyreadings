@@ -1,0 +1,270 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Source Serif 4 Variable', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-danger: #e5484d;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.02);
+  --shadow-pop: 0 12px 32px -8px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.06);
+  --shadow-lift: 0 10px 24px -10px rgb(0 0 0 / 0.22), 0 2px 4px rgb(0 0 0 / 0.04);
+
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-pop-in: pop-in 160ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  --animate-fade-in: fade-in 160ms ease-out;
+  --animate-flash: flash 1.2s ease-out;
+
+  @keyframes shimmer {
+    0% {
+      background-position: -400px 0;
+    }
+    100% {
+      background-position: 400px 0;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes flash {
+    0% {
+      background-color: color-mix(in oklab, #fab005 45%, transparent);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
+}
+
+/* Neutral base — light "paper" and dark "graphite". Bright hues are reserved for meaning. */
+:root {
+  --bg: #fbfbfa;
+  --surface: #ffffff;
+  --surface-2: #f4f4f1;
+  --surface-3: #ebebe7;
+  --line: #e6e5e1;
+  --line-strong: #d6d5d0;
+  --ink: #1c1c1e;
+  --ink-2: #55565b;
+  --ink-3: #8a8b90;
+  --primary: #1c1c1e;
+  --primary-ink: #ffffff;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0e0f12;
+  --surface: #15161a;
+  --surface-2: #1b1c21;
+  --surface-3: #24252b;
+  --line: #2a2b31;
+  --line-strong: #383940;
+  --ink: #ededed;
+  --ink-2: #a9aab0;
+  --ink-3: #6f7077;
+  --primary: #ededed;
+  --primary-ink: #0e0f12;
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in oklab, #339af0 28%, transparent);
+}
+
+/* ---------- Chips colored by a palette hue, readable in both themes ---------- */
+.chip {
+  --c: #8a8b90;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.375rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 550;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  background: color-mix(in oklab, var(--c) 15%, transparent);
+  color: color-mix(in oklab, var(--c) 68%, var(--ink));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c) 22%, transparent);
+}
+.dark .chip {
+  background: color-mix(in oklab, var(--c) 20%, transparent);
+  color: color-mix(in oklab, var(--c) 72%, white);
+}
+.chip-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--c);
+  flex: none;
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 0px,
+    var(--surface-3) 120px,
+    var(--surface-2) 240px
+  );
+  background-size: 800px 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* Scrollbars that stay out of the way */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.focus-ring {
+  outline: none;
+}
+.focus-ring:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px color-mix(in oklab, var(--ink) 35%, transparent);
+}
+
+.serif-reading {
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  line-height: 1.65;
+}
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: 0.35rem;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    0 1px 0 var(--line-strong);
+}
+
+/* Paper-sheet card shell with a folded corner (used for notes thumbnails) */
+.paper-fold {
+  position: relative;
+}
+.paper-fold::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(225deg, var(--bg) 50%, var(--surface-3) 50%);
+  border-bottom-left-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* CodeMirror notes look — quiet, plain, gedit-like */
+.cm-editor {
+  height: 100%;
+  background: transparent;
+  color: var(--ink);
+}
+.cm-editor.cm-focused {
+  outline: none;
+}
+.cm-scroller {
+  font-family: var(--notes-font, var(--font-mono));
+  font-size: var(--notes-size, 13.5px);
+  line-height: 1.7;
+}
+.cm-content {
+  padding: 18px 0 40vh;
+  caret-color: var(--ink);
+}
+.cm-line {
+  padding: 0 22px;
+}
+.cm-gutters {
+  background: transparent;
+  border: none;
+  color: var(--ink-3);
+}
+.cm-activeLine {
+  background: color-mix(in oklab, var(--ink) 3.5%, transparent);
+}
+.cm-selectionBackground,
+.cm-focused .cm-selectionBackground {
+  background: color-mix(in oklab, #339af0 24%, transparent) !important;
+}
+.cm-cursor {
+  border-left-color: var(--ink);
+}
+.cm-tooltip {
+  border: 1px solid var(--line) !important;
+  background: var(--surface) !important;
+  border-radius: 10px;
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+}
+.cm-tooltip-autocomplete ul li[aria-selected] {
+  background: var(--surface-3) !important;
+  color: var(--ink) !important;
+}
+.cm-flash {
+  animation: var(--animate-flash);
+}

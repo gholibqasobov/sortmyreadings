@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.output/
+.wxt/
+coverage/
+test-results/
+playwright-report/
+*.local
+.env
+.env.*
+.DS_Store
+# never commit personal library data into this public repo
+private/
+seed-private/

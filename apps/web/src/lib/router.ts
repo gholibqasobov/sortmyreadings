@@ -1,0 +1,64 @@
+import { useEffect, useState } from 'react';
+
+export type Route =
+  | { name: 'library'; node?: string }
+  | { name: 'inbox' }
+  | { name: 'queue' }
+  | { name: 'atlas' }
+  | { name: 'import' }
+  | { name: 'settings' }
+  | { name: 'item'; id: string; tab?: string }
+  | { name: 'read'; id: string };
+
+export function parseHash(hash: string): Route {
+  const h = hash.replace(/^#\/?/, '');
+  const [head, a, b] = h.split('/').map((s) => decodeURIComponent(s));
+  switch (head) {
+    case 'inbox':
+      return { name: 'inbox' };
+    case 'queue':
+      return { name: 'queue' };
+    case 'atlas':
+      return { name: 'atlas' };
+    case 'import':
+      return { name: 'import' };
+    case 'settings':
+      return { name: 'settings' };
+    case 'item':
+      return a ? { name: 'item', id: a, ...(b ? { tab: b } : {}) } : { name: 'library' };
+    case 'read':
+      return a ? { name: 'read', id: a } : { name: 'library' };
+    case 'place':
+      return a ? { name: 'library', node: a } : { name: 'library' };
+    default:
+      return { name: 'library' };
+  }
+}
+
+export function href(r: Route): string {
+  switch (r.name) {
+    case 'library':
+      return r.node ? `#/place/${encodeURIComponent(r.node)}` : '#/';
+    case 'item':
+      return `#/item/${encodeURIComponent(r.id)}${r.tab ? `/${r.tab}` : ''}`;
+    case 'read':
+      return `#/read/${encodeURIComponent(r.id)}`;
+    default:
+      return `#/${r.name}`;
+  }
+}
+
+export function go(r: Route) {
+  const target = href(r);
+  if (location.hash !== target) location.hash = target;
+}
+
+export function useRoute(): Route {
+  const [route, setRoute] = useState(() => parseHash(location.hash));
+  useEffect(() => {
+    const on = () => setRoute(parseHash(location.hash));
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  return route;
+}
