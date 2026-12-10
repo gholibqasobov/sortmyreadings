@@ -4,7 +4,6 @@ export * from './ids';
 export * from './canonical';
 export * from './frontmatter';
 export * from './taxonomy';
-export * from './telegram';
 export * from './resolve';
 export * from './remote';
 export * from './github';

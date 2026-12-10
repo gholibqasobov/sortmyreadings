@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#1C1C1E"/>
+  <rect width="64" height="64" rx="10" fill="#2F6AA8"/>
   <g transform="rotate(-8 32 32)">
-    <rect x="17" y="14" width="26" height="34" rx="3.5" fill="#FBFBFA"/>
-    <path d="M35 14h4.5A3.5 3.5 0 0 1 43 17.5V22z" fill="#E6E5E1"/>
-    <rect x="22" y="22" width="13" height="2.6" rx="1.3" fill="#845EF7"/>
-    <rect x="22" y="28" width="16" height="2.6" rx="1.3" fill="#C9C8C3"/>
-    <rect x="22" y="34" width="11" height="2.6" rx="1.3" fill="#C9C8C3"/>
+    <rect x="17" y="14" width="26" height="34" rx="3" fill="#FCFCFA"/>
+    <path d="M35 14h5A3 3 0 0 1 43 17V22z" fill="#DEDCD6"/>
+    <rect x="22" y="22" width="13" height="2.6" rx="1" fill="#845EF7"/>
+    <rect x="22" y="28" width="16" height="2.6" rx="1" fill="#CBC9C2"/>
+    <rect x="22" y="34" width="11" height="2.6" rx="1" fill="#CBC9C2"/>
   </g>
-  <circle cx="47" cy="45" r="7" fill="#FAB005" stroke="#1C1C1E" stroke-width="3"/>
+  <circle cx="47" cy="45" r="7" fill="#FAB005" stroke="#2F6AA8" stroke-width="3"/>
 </svg>

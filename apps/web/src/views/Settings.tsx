@@ -58,7 +58,7 @@ export function SettingsView() {
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-[760px] space-y-5 px-6 pt-6 pb-24">
-        <h1 className="font-serif text-[28px] font-semibold">Settings</h1>
+        <h1 className="text-[22px] font-semibold">Settings</h1>
 
         <Card title="Library">
           {conn?.mode === 'github' ? (
@@ -316,6 +316,20 @@ function TagEditor({ tag, count }: { tag: Tag; count: number }) {
             onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
             className="h-8 w-full rounded-md bg-surface-2 px-2 text-[13px] outline-none"
           />
+          <textarea
+            defaultValue={tag.description ?? ''}
+            placeholder="What does this tag mean? (shown on hover)"
+            rows={2}
+            onBlur={(e) => {
+              const d = e.target.value.trim();
+              if (d !== (tag.description ?? ''))
+                dispatch({
+                  t: 'tag.upsert',
+                  tag: { ...tag, ...(d ? { description: d } : { description: undefined }) },
+                });
+            }}
+            className="mt-2 w-full resize-none rounded-md bg-surface-2 px-2 py-1.5 text-[12.5px] outline-none"
+          />
           <div className="-mx-2">
             <ColorSwatches
               value={tag.color}
@@ -344,7 +358,7 @@ function TagEditor({ tag, count }: { tag: Tag; count: number }) {
           >
             <Trash2 size={12} /> Delete tag
           </button>
-          <div className="mt-2 h-1 rounded-full" style={{ background: colorHex(tag.color) }} />
+          <div className="mt-2 h-1 rounded-sm" style={{ background: colorHex(tag.color) }} />
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

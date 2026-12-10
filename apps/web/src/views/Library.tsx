@@ -30,7 +30,7 @@ import {
   areaHex,
 } from '../lib/hooks';
 import { go } from '../lib/router';
-import { metaLine, plural } from '../lib/format';
+import { metaLine, plural, relTime } from '../lib/format';
 import { TaxonomyTree } from '../components/TaxonomyTree';
 import { ItemCard, ItemRow } from '../components/ItemCard';
 import { Empty, KindIcon, TagChip, hueStyle } from '../components/bits';
@@ -77,7 +77,9 @@ function Home() {
   const idx = useTaxIndex();
   const counts = useCounts();
   const items = useMemo(() => [...data.items.values()], [data.items]);
-  const reading = items.filter((i) => i.status === 'reading');
+  const reading = items
+    .filter((i) => i.status === 'reading')
+    .sort((a, b) => (b.openedAt ?? b.addedAt).localeCompare(a.openedAt ?? a.addedAt));
   const must = items.filter(
     (i) => i.priority === 'must-read' && i.status !== 'read' && i.status !== 'reading',
   );
@@ -91,12 +93,8 @@ function Home() {
   if (!items.length && !data.taxonomy.areas.length) {
     return (
       <Empty title="Your library is empty" icon={<BookOpen size={22} />}>
-        Paste any link with <span className="kbd">Ctrl</span> <span className="kbd">V</span>, or
-        bring your Telegram Saved Messages over with the{' '}
-        <a className="font-medium text-ink underline" href="#/import">
-          importer
-        </a>
-        .
+        Paste any link with <span className="kbd">Ctrl V</span> — a paper, repo, video or page — or
+        just write a thought to keep it as a note.
       </Empty>
     );
   }
@@ -105,7 +103,7 @@ function Home() {
     <div className="mx-auto max-w-[1280px] px-6 pt-6 pb-16 lg:px-10">
       <div className="mb-6 flex flex-wrap items-end gap-x-6 gap-y-2">
         <div>
-          <h1 className="font-serif text-[28px] leading-tight font-semibold tracking-[-0.01em]">
+          <h1 className="text-[22px] leading-tight font-semibold tracking-[-0.01em]">
             {greeting()}
           </h1>
           <p className="mt-1 text-[13.5px] text-ink-2">
@@ -125,16 +123,10 @@ function Home() {
         </div>
       </div>
 
-      {(reading.length > 0 || must.length > 0 || resurface.length > 0) && (
-        <div className="mb-8 grid gap-4 md:grid-cols-3">
-          <TodayList
-            title="Continue reading"
-            icon={<BookOpen size={14} />}
-            items={reading}
-            idx={idx}
-            empty="Nothing open right now."
-            show="progress"
-          />
+      <ReadingNow items={reading} idx={idx} />
+
+      {(must.length > 0 || resurface.length > 0) && (
+        <div className="mb-8 grid gap-4 md:grid-cols-2">
           <TodayList
             title="Must read"
             icon={<Star size={14} className="fill-[#FAB005] text-[#FAB005]" />}
@@ -199,7 +191,7 @@ function TodayList({
   show?: 'progress';
 }) {
   return (
-    <div className="rounded-2xl bg-surface p-4 shadow-card ring-1 ring-line">
+    <div className="rounded-md bg-surface p-4 ring-1 ring-line">
       <div className="mb-2 flex items-center gap-2 text-[12.5px] font-semibold text-ink-2">
         {icon}
         {title}
@@ -245,12 +237,96 @@ function TodayList({
   );
 }
 
+/** What I'm in the middle of: one row per open paper/video, newest first, with where I stopped. */
+function ReadingNow({ items, idx }: { items: Item[]; idx: Map<string, FlatNode> }) {
+  return (
+    <section className="mb-8">
+      <div className="mb-2.5 flex items-center gap-2">
+        <BookOpen size={14} className="text-primary" />
+        <h2 className="text-[13px] font-semibold text-ink-2">Reading now</h2>
+        <span className="text-[12px] text-ink-3">{items.length || ''}</span>
+        {items.length > 3 && (
+          <a
+            href="#/place/~reading"
+            className="ml-auto flex items-center gap-1 text-[12px] text-ink-3 hover:text-ink"
+          >
+            All <ArrowRight size={12} />
+          </a>
+        )}
+      </div>
+      {!items.length ? (
+        <div className="rounded-md bg-surface px-4 py-3.5 text-[12.5px] text-ink-3 ring-1 ring-line">
+          Nothing open. Press <span className="font-medium text-ink-2">Read</span> on any paper or
+          video — it stays here, with the page you stopped at, until you mark it done.
+        </div>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {items.slice(0, 6).map((it) => {
+            const pct = it.progress?.pages
+              ? Math.min(100, Math.round((it.progress.page / it.progress.pages) * 100))
+              : undefined;
+            const where =
+              it.kind === 'video' && it.progress?.time
+                ? `at ${fmtTime(it.progress.time)}`
+                : it.progress?.page
+                  ? `page ${it.progress.page}${it.progress.pages ? ` of ${it.progress.pages}` : ''}`
+                  : 'not started';
+            return (
+              <div
+                key={it.id}
+                className="card-hover group flex items-center gap-3 rounded-md bg-surface p-2.5 ring-1 ring-line"
+              >
+                <button
+                  onClick={() => go({ name: 'item', id: it.id })}
+                  className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                >
+                  <span
+                    className="h-10 w-1 flex-none rounded-sm"
+                    style={{ background: areaHex(it, idx) }}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[13.5px] font-medium text-ink">{it.title}</div>
+                    <div className="mt-0.5 flex items-center gap-2 text-[11.5px] text-ink-3">
+                      <span>{where}</span>
+                      {it.openedAt && <span>· {relTime(it.openedAt)}</span>}
+                    </div>
+                    {pct !== undefined && (
+                      <div className="mt-1.5 h-[3px] w-full overflow-hidden rounded-sm bg-surface-3">
+                        <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
+                      </div>
+                    )}
+                  </div>
+                </button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => go({ name: 'read', id: it.id })}
+                >
+                  Continue
+                </Button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function fmtTime(s: number) {
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = Math.floor(s % 60);
+  const mm = h ? String(m).padStart(2, '0') : String(m);
+  return `${h ? `${h}:` : ''}${mm}:${String(sec).padStart(2, '0')}`;
+}
+
 function ResurfaceCard({ items }: { items: Item[] }) {
   const dispatch = useStore((s) => s.dispatch);
   const [i, setI] = useState(0);
   const it = items[i % Math.max(items.length, 1)];
   return (
-    <div className="flex flex-col rounded-2xl bg-surface p-4 shadow-card ring-1 ring-line">
+    <div className="flex flex-col rounded-md bg-surface p-4 ring-1 ring-line">
       <div className="mb-2 flex items-center gap-2 text-[12.5px] font-semibold text-ink-2">
         <History size={14} /> Remember this?
         <span className="ml-auto font-normal text-ink-3">{items.length || ''}</span>
@@ -262,10 +338,8 @@ function ResurfaceCard({ items }: { items: Item[] }) {
       ) : (
         <>
           <button onClick={() => go({ name: 'item', id: it.id })} className="text-left">
-            <div className="line-clamp-2 font-serif text-[15px] leading-snug font-semibold">
-              {it.title}
-            </div>
-            <p className="mt-1.5 line-clamp-3 font-serif text-[13px] leading-relaxed text-ink-2">
+            <div className="line-clamp-2 text-[15px] leading-snug font-semibold">{it.title}</div>
+            <p className="mt-1.5 line-clamp-3 text-[13px] leading-relaxed text-ink-2">
               {it.summary || it.abstract || 'No summary yet — open it and write one line.'}
             </p>
           </button>
@@ -342,7 +416,7 @@ function AreaTile({
   return (
     <a
       href={`#/place/${encodeURIComponent(area.id)}`}
-      className="group relative flex flex-col overflow-hidden rounded-2xl p-4 ring-1 ring-line transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-lift"
+      className="group relative flex flex-col overflow-hidden card-hover rounded-md p-4 ring-1 ring-line"
       style={{
         background: `linear-gradient(160deg, color-mix(in oklab, ${hex} 13%, var(--surface)), var(--surface) 75%)`,
       }}
@@ -350,7 +424,7 @@ function AreaTile({
       <div className="flex items-start gap-2.5">
         <span className="mt-1 size-3 flex-none rounded-[4px]" style={{ background: hex }} />
         <div className="min-w-0 flex-1">
-          <div className="font-serif text-[17px] leading-snug font-semibold">{area.name}</div>
+          <div className="text-[17px] leading-snug font-semibold">{area.name}</div>
           {area.description && (
             <div className="mt-0.5 line-clamp-2 text-[12.5px] text-ink-2">{area.description}</div>
           )}
@@ -402,6 +476,11 @@ function NodePage({ nodeId }: { nodeId: string }) {
   const entries = useMemo(() => {
     if (nodeId === '~all')
       return [...data.items.values()].map((item) => ({ item, secondary: false }));
+    if (nodeId === '~reading')
+      return [...data.items.values()]
+        .filter((i) => i.status === 'reading')
+        .sort((a, b) => (b.openedAt ?? '').localeCompare(a.openedAt ?? ''))
+        .map((item) => ({ item, secondary: false }));
     if (nodeId === '~must')
       return [...data.items.values()]
         .filter((i) => i.priority === 'must-read' && i.status !== 'read')
@@ -420,7 +499,14 @@ function NodePage({ nodeId }: { nodeId: string }) {
     );
   }
 
-  const title = nodeId === '~all' ? 'Everything' : nodeId === '~must' ? 'Must read' : f!.node.name;
+  const title =
+    nodeId === '~all'
+      ? 'Everything'
+      : nodeId === '~must'
+        ? 'Must read'
+        : nodeId === '~reading'
+          ? 'Reading'
+          : f!.node.name;
   const hex = f ? colorHex(f.color) : undefined;
   const kids = f?.node.children ?? [];
 
@@ -446,9 +532,7 @@ function NodePage({ nodeId }: { nodeId: string }) {
           <span className="mt-2.5 size-3.5 flex-none rounded-[4px]" style={{ background: hex }} />
         )}
         <div className="min-w-0 flex-1">
-          <h1 className="font-serif text-[28px] leading-tight font-semibold tracking-[-0.01em]">
-            {title}
-          </h1>
+          <h1 className="text-[22px] leading-tight font-semibold tracking-[-0.01em]">{title}</h1>
           {f && <Description nodeId={nodeId} value={f.node.description} />}
         </div>
       </div>

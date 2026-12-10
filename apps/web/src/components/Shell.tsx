@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   Check,
   CloudOff,
-  Download,
   Inbox,
   LayoutGrid,
   ListOrdered,
@@ -107,7 +106,7 @@ export function SyncPill() {
       onClick={flush}
       title={title}
       className={cx(
-        'flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium whitespace-nowrap hover:bg-surface-2',
+        'flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[12px] font-medium whitespace-nowrap hover:bg-surface-2',
         tone,
       )}
     >
@@ -181,12 +180,6 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
           active={route.name === 'atlas'}
           onClick={() => go({ name: 'atlas' })}
         />
-        <RailLink
-          icon={<Download size={18} />}
-          label="Import from Telegram"
-          active={route.name === 'import'}
-          onClick={() => go({ name: 'import' })}
-        />
         <div className="mt-auto flex flex-col items-center gap-1.5">
           <ThemeButton />
           <RailLink
@@ -212,13 +205,12 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
         <header className="flex h-14 flex-none items-center gap-3 border-b border-line px-4">
           <button
             onClick={() => openAdd('')}
-            className="group flex h-9 max-w-xl flex-1 items-center gap-2.5 rounded-xl bg-surface px-3 text-left text-[13.5px] text-ink-3 shadow-card ring-1 ring-line transition-shadow hover:ring-line-strong"
+            className="group flex h-9 max-w-xl flex-1 items-center gap-2.5 rounded-md bg-surface px-3 text-left text-[13px] text-ink-3 ring-1 ring-line hover:ring-line-strong"
           >
             <Plus size={16} className="text-ink-2" />
             <span className="flex-1 truncate">Paste a link or write a note…</span>
             <span className="hidden items-center gap-1 sm:flex">
-              <Kbd>Ctrl</Kbd>
-              <Kbd>V</Kbd>
+              <Kbd>Ctrl V</Kbd>
             </span>
           </button>
           <button
@@ -229,8 +221,7 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
             <Search size={16} />
             <span className="hidden md:inline">Search</span>
             <span className="hidden items-center gap-1 md:flex">
-              <Kbd>Ctrl</Kbd>
-              <Kbd>K</Kbd>
+              <Kbd>Ctrl K</Kbd>
             </span>
           </button>
           <div className="ml-auto">
@@ -246,9 +237,9 @@ export function Shell({ route, children }: { route: Route; children: ReactNode }
 export function Logo({ size = 26 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
-      <rect width="64" height="64" rx="15" className="fill-ink" />
+      <rect width="64" height="64" rx="10" className="fill-primary" />
       <g transform="rotate(-8 32 32)">
-        <rect x="18" y="13" width="28" height="36" rx="4" className="fill-bg" />
+        <rect x="18" y="13" width="28" height="36" rx="3" fill="#fcfcfa" />
         <rect x="23" y="21" width="15" height="4" rx="2" fill="#845EF7" />
         <rect x="23" y="29" width="18" height="2.6" rx="1.3" className="fill-ink-3" opacity=".5" />
         <rect x="23" y="34" width="14" height="2.6" rx="1.3" className="fill-ink-3" opacity=".5" />

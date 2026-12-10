@@ -20,13 +20,13 @@ export const Button = forwardRef<HTMLButtonElement, BtnProps>(function Button(
       ref={ref}
       {...p}
       className={cx(
-        'focus-ring inline-flex items-center justify-center gap-1.5 rounded-lg font-medium whitespace-nowrap transition-[background,box-shadow,color,transform] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45',
-        size === 'sm' ? 'h-7 px-2.5 text-[12.5px]' : 'h-9 px-3.5 text-[13.5px]',
-        variant === 'primary' && 'bg-primary text-primary-ink shadow-card hover:opacity-90',
+        'focus-ring inline-flex items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap disabled:pointer-events-none disabled:opacity-45',
+        size === 'sm' ? 'h-7 px-2.5 text-[12.5px]' : 'h-8 px-3.5 text-[13px]',
+        variant === 'primary' && 'bg-primary text-primary-ink hover:bg-[var(--primary-hover)]',
         variant === 'secondary' &&
           'bg-surface text-ink shadow-[inset_0_0_0_1px_var(--line-strong)] hover:bg-surface-2',
         variant === 'ghost' && 'text-ink-2 hover:bg-surface-2 hover:text-ink',
-        variant === 'danger' && 'bg-[#e5484d] text-white hover:opacity-90',
+        variant === 'danger' && 'bg-danger text-white hover:opacity-90',
         className,
       )}
     />
@@ -65,13 +65,13 @@ export function Tooltip({
   side?: 'top' | 'right' | 'bottom' | 'left';
 }) {
   return (
-    <RTooltip.Root delayDuration={350}>
+    <RTooltip.Root delayDuration={450}>
       <RTooltip.Trigger asChild>{children}</RTooltip.Trigger>
       <RTooltip.Portal>
         <RTooltip.Content
           side={side}
           sideOffset={6}
-          className="z-[80] animate-fade-in rounded-md bg-[#1c1c1e] px-2 py-1 text-[11.5px] font-medium text-white shadow-pop dark:bg-[#ededed] dark:text-[#0e0f12]"
+          className="z-[80] animate-fade-in rounded-sm bg-surface px-2 py-1 text-[11.5px] text-ink-2 shadow-pop ring-1 ring-line"
         >
           {label}
         </RTooltip.Content>
@@ -104,7 +104,7 @@ export function Modal({
   return (
     <RDialog.Root open={open} onOpenChange={onOpenChange}>
       <RDialog.Portal>
-        <RDialog.Overlay className="fixed inset-0 z-50 animate-fade-in bg-black/25 backdrop-blur-[2px] dark:bg-black/50" />
+        <RDialog.Overlay className="fixed inset-0 z-50 animate-fade-in bg-black/20 dark:bg-black/45" />
         <RDialog.Content
           onEscapeKeyDown={onEscape}
           className={cx(

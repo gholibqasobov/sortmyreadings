@@ -5,10 +5,9 @@ export type Route =
   | { name: 'inbox' }
   | { name: 'queue' }
   | { name: 'atlas' }
-  | { name: 'import' }
   | { name: 'settings' }
   | { name: 'item'; id: string; tab?: string }
-  | { name: 'read'; id: string };
+  | { name: 'read'; id: string; at?: string };
 
 export function parseHash(hash: string): Route {
   const h = hash.replace(/^#\/?/, '');
@@ -20,14 +19,12 @@ export function parseHash(hash: string): Route {
       return { name: 'queue' };
     case 'atlas':
       return { name: 'atlas' };
-    case 'import':
-      return { name: 'import' };
     case 'settings':
       return { name: 'settings' };
     case 'item':
       return a ? { name: 'item', id: a, ...(b ? { tab: b } : {}) } : { name: 'library' };
     case 'read':
-      return a ? { name: 'read', id: a } : { name: 'library' };
+      return a ? { name: 'read', id: a, ...(b ? { at: b } : {}) } : { name: 'library' };
     case 'place':
       return a ? { name: 'library', node: a } : { name: 'library' };
     default:
@@ -42,7 +39,7 @@ export function href(r: Route): string {
     case 'item':
       return `#/item/${encodeURIComponent(r.id)}${r.tab ? `/${r.tab}` : ''}`;
     case 'read':
-      return `#/read/${encodeURIComponent(r.id)}`;
+      return `#/read/${encodeURIComponent(r.id)}${r.at ? `/${encodeURIComponent(r.at)}` : ''}`;
     default:
       return `#/${r.name}`;
   }

@@ -13,7 +13,7 @@ export function Welcome() {
         <div className="mb-10 flex items-center gap-4">
           <Logo size={48} />
           <div>
-            <h1 className="font-serif text-[32px] leading-tight font-semibold tracking-[-0.015em]">
+            <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.015em]">
               SortMyReadings
             </h1>
             <p className="text-[14.5px] text-ink-2">

@@ -53,14 +53,14 @@ export const ItemCard = memo(function ItemCard({
       }}
       onClick={() => go({ name: 'item', id: item.id })}
       className={cx(
-        'group relative flex cursor-pointer flex-col overflow-hidden rounded-xl bg-surface p-2 shadow-card ring-1 ring-line transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-lift',
+        'card-hover group relative flex cursor-pointer flex-col overflow-hidden rounded-md bg-surface p-2 ring-1 ring-line',
         secondary &&
           'ring-dashed bg-transparent opacity-90 shadow-none [box-shadow:none] outline-1 outline-line-strong outline-dashed',
       )}
     >
       <Cover item={item} hue={hue} className="aspect-[16/10] w-full" />
       <div className="flex flex-1 flex-col px-1.5 pt-2.5 pb-1">
-        <h3 className="line-clamp-2 font-serif text-[15px] leading-snug font-semibold tracking-[-0.005em] text-ink">
+        <h3 className="line-clamp-2 text-[15px] leading-snug font-semibold tracking-[-0.005em] text-ink">
           {enriching && item.enrich === 'pending' ? (
             <span className="skeleton inline-block h-4 w-4/5 rounded" />
           ) : (

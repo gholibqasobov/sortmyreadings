@@ -1,17 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Command } from 'cmdk';
 import { Dialog } from 'radix-ui';
-import {
-  Download,
-  Inbox,
-  LayoutGrid,
-  ListOrdered,
-  Moon,
-  Orbit,
-  Plus,
-  Settings,
-  Star,
-} from 'lucide-react';
+import { Inbox, LayoutGrid, ListOrdered, Moon, Orbit, Plus, Settings, Star } from 'lucide-react';
 import { nodeLabel } from '@smr/core';
 import { useStore } from '../lib/store';
 import { useSearchIndex, useTaxIndex, areaHex } from '../lib/hooks';
@@ -188,12 +178,6 @@ function Palette({ close }: { close: () => void }) {
               fn: () => go({ name: 'atlas' }),
             },
             {
-              k: 'import',
-              label: 'Import from Telegram',
-              icon: <Download size={15} />,
-              fn: () => go({ name: 'import' }),
-            },
-            {
               k: 'theme',
               label: `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`,
               icon: <Moon size={15} />,
@@ -236,7 +220,7 @@ export function Toaster() {
       {toasts.map((t) => (
         <div
           key={t.id}
-          className="pointer-events-auto flex max-w-[90vw] animate-pop-in items-center gap-3 rounded-xl bg-[#1c1c1e] py-2 pr-2 pl-3.5 text-[13px] text-white shadow-pop dark:bg-[#ededed] dark:text-[#0e0f12]"
+          className="pointer-events-auto flex max-w-[90vw] animate-pop-in items-center gap-3 rounded-md bg-surface py-1.5 pr-1.5 pl-3 text-[13px] text-ink shadow-pop ring-1 ring-line"
         >
           {t.tone === 'success' && (
             <span className="size-1.5 flex-none rounded-full bg-[#40C057]" />
@@ -249,7 +233,7 @@ export function Toaster() {
                 t.action!.run();
                 dismiss(t.id);
               }}
-              className="rounded-md px-2 py-1 text-[12.5px] font-semibold text-[#74C0FC] hover:bg-white/10 dark:text-[#1971C2] dark:hover:bg-black/5"
+              className="rounded-sm px-2 py-1 text-[12.5px] font-medium text-primary hover:bg-[var(--primary-soft)]"
             >
               {t.action.label}
             </button>

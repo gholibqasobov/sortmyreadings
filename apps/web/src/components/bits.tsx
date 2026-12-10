@@ -41,19 +41,20 @@ export function TagChip({
     <span
       className={cx('chip', onClick && 'cursor-pointer hover:brightness-95', dim && 'opacity-55')}
       style={hueStyle(tag.color)}
+      title={'description' in tag ? tag.description : undefined}
       onClick={onClick}
     >
       {tag.label}
       {onRemove && (
         <button
-          className="-mr-1 grid size-3.5 place-items-center rounded-full opacity-60 hover:opacity-100"
+          className="-mr-0.5 grid size-3 place-items-center rounded-sm opacity-60 hover:opacity-100"
           onClick={(e) => {
             e.stopPropagation();
             onRemove();
           }}
           aria-label={`Remove ${tag.label}`}
         >
-          <X size={10} strokeWidth={3} />
+          <X size={9} strokeWidth={2.5} />
         </button>
       )}
     </span>

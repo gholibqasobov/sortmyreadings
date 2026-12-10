@@ -2,14 +2,24 @@
 
 A calm, visual research library for papers, code, videos and ideas — built to replace a
 “Saved Messages” dump. Paste a link, file it by **problem** (Area › Category › Sub-category),
-tag it by **method** (VLA, RL, 3DGS…), read it next to a plain notepad, and see how your
-papers cite each other.
+tag it with specific, described tags, read it next to a plain notepad, and see how your papers
+cite each other.
 
-**App:** https://gholibqasobov.github.io/sortmyreadings/ · **Your data:** a private GitHub repo you own.
+Runs on your own computer, free: no hosting, no paid services. **Your data:** a private GitHub
+repo you own.
 
-## What it does today
+## Start it
 
-- **Paste anything** — `Ctrl+V` anywhere. arXiv (abs / pdf / html / v2 / bare id), DOIs, GitHub,
+```bash
+npm install        # once
+npm run app        # builds and opens http://localhost:5180
+```
+
+Use **Open the demo** to try it without GitHub, or connect your data repo (below).
+
+## What it does
+
+- **Paste anything** — `Ctrl V` anywhere. arXiv (abs / pdf / html / v2 / bare id), DOIs, GitHub,
   YouTube, project pages, ResearchGate, plain text notes. Title, authors, venue, abstract,
   figures, code + stars and reference lists are fetched automatically.
 - **No duplicates** — every link becomes a canonical id (`arxiv-2406.09414`, `gh-colmap-colmap`, …),
@@ -17,16 +27,23 @@ papers cite each other.
 - **Repos and project pages find their paper** — a GitHub repo or project page that points to an
   arXiv paper is offered as an attachment (“Code ★9.3k”) instead of a separate item.
 - **Inbox triage by keyboard** — `Enter` file · `1–9` pick a place · `/` find or create · `t` tags ·
-  `!` must read · `a` attach · `s` skip · `d` delete. Suggestions come from similar papers you already filed.
-- **Telegram import** — paste Saved Messages or upload Telegram Desktop’s `result.json`. Duplicates
-  merge, the note you wrote right after a link stays with it, “MUST READ” is kept.
+  `!` must read · `a` attach · `s` skip · `d` delete. Suggested places and tags are pre-selected.
 - **Library** — taxonomy tree with counts and drag-and-drop filing, area overview, tag facets,
-  “Continue reading / Must read / Remember this?” panel.
-- **Item page** — your summary in your own words, abstract, figures, materials, citations within your
-  library (“builds on” / “built upon by”), commit history of the item.
-- **Notes** — a quiet, gedit-like plain-text editor (Markdown), `[[` to link another paper.
-- **Read** — the PDF next to your notes (custom reader with highlights coming next).
-- Light & dark themes, installable app with an Android share target, works offline.
+  **Reading now** (what you have open, with page and progress), **Must read**, **Remember this?**
+- **Item page** — your summary in your own words, abstract, figures, materials, highlights,
+  citations within your library (“builds on” / “built upon by”), commit history of the item.
+- **Reader** — the paper on the left, your notes on the right.
+  - Select text → pick a color, or `H` highlight · `Q` quote into notes as `> text [p.4]`.
+  - Click a `p.4` pill in the notes → the PDF jumps to it; click a highlight → the notes jump back.
+    Hovering either side lights up the other.
+  - `S` (or `Ctrl`+drag) snips a figure into your notes · `P` pen · `E` eraser · `V` select ·
+    `+` `−` `0` zoom. It remembers your page.
+  - arXiv PDFs open directly. For publishers that block it, drop the PDF file on the page (or
+    *Use a PDF file*) — it is stored with the item.
+  - YouTube videos play beside your notes; `Alt T` inserts a clickable `▶ 12:34` time.
+- **Notes** — a quiet, gedit-like plain-text editor (Markdown). Paste or drop pictures, `[[` to
+  link another paper.
+- Light & dark themes, works offline, saves locally first and syncs to GitHub.
 
 ## Your data
 
@@ -37,41 +54,38 @@ library.yaml  taxonomy.yaml  tags.yaml
 items/<id>/item.md            metadata in front matter, your summary as the body
 items/<id>/notes.md           your notes
 items/<id>/refs.json          the paper's reference list (for citation links)
-items/<id>/annotations.json   highlights / ink / figure snips (reader)
-items/<id>/assets/            images you paste or snip
+items/<id>/annotations.json   highlights / ink / figure snips
+items/<id>/assets/            pictures you paste or snip, and PDFs you drop in
 ```
 
 Every change is one atomic commit with a readable message, so GitHub keeps the full history.
-Edits from several tabs/devices are merged, not overwritten.
+Edits from several tabs are merged, not overwritten. Nothing here needs GitHub Actions or billing.
 
-## Set up (2 minutes)
+## Connect your data repo
 
 1. Create an **empty private** repository, e.g. `readings-library`.
 2. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new):
    *Only select repositories* → that repo → *Contents: Read and write*.
-3. Open the app, paste `owner/readings-library` and the token. The app initialises the repo.
+3. Open the app, paste `owner/readings-library` and the token. The app initialises the repo if it is empty.
 
-The token is kept only in your browser (or only for the session) and the page may only talk to
+The token stays in your browser (or only for the session), and the page may only talk to
 api.github.com and the paper-metadata services it needs (enforced by a Content-Security-Policy).
 Optional: an [OpenAlex key](https://openalex.org/settings/api) in Settings for better venues and references.
 
 ## Develop
 
 ```bash
-npm install
-npm run dev        # http://localhost:5173 — use “Open the demo” to try without GitHub
-npm test           # core unit tests
-npm run typecheck
+npm run dev        # http://localhost:5173 with live reload
+npm run check      # typecheck + core unit tests
 npm run build
 ```
 
 `packages/core` holds everything that isn’t UI: schema, link canonicalisation, metadata resolvers,
-the GitHub store + sync engine, Telegram parser, citation graph and search. `apps/web` is the
-React app. Pushing to `main` deploys to GitHub Pages (repo Settings → Pages → Source: GitHub Actions).
+the GitHub store + sync engine, citation graph and search. `apps/web` is the React app;
+`apps/web/src/reader` is the PDF / video reader (pdf.js, loaded only when you open something).
 
 ## Roadmap
 
-- **Reader + notes** — pdf.js reader, highlights linked both ways to notes, quote-to-notes, figure snips, ink.
 - **Atlas** — floating citation graph (papers joined by ropes, grouped by area) and an area map.
-- **Capture everywhere** — Chrome / Firefox extension with a “✓ saved” badge.
+- **Capture from the browser** — Chrome / Firefox extension with a “✓ saved” badge.
 - **Recall** — spaced resurfacing, export to BibTeX / Markdown.

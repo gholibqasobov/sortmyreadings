@@ -107,4 +107,12 @@ describe('extractUrls', () => {
       extractUrls('see https://arxiv.org/pdf/2301.00001. and (https://github.com/a/b).'),
     ).toEqual(['https://arxiv.org/pdf/2301.00001', 'https://github.com/a/b']);
   });
+
+  it('drops share tracking that could identify the sharer', () => {
+    const c = canonicalize(
+      'https://www.linkedin.com/posts/someone_a-post-share-123-AbCd/?utm_source=social_share_send&rcm=ACoAAAxyz&utm_campaign=copy_link',
+    );
+    expect(c.url).toBe('https://linkedin.com/posts/someone_a-post-share-123-AbCd');
+    expect(canonicalize('https://example.com/a?rcm=1&id=7').url).toBe('https://example.com/a?id=7');
+  });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Tooltip } from 'radix-ui';
 import { useStore } from './lib/store';
 import { useRoute } from './lib/router';
@@ -10,13 +10,14 @@ import { Spinner } from './components/ui';
 import { LibraryView } from './views/Library';
 import { InboxView } from './views/Inbox';
 import { ItemPage } from './views/ItemPage';
-import { ReaderView } from './views/Reader';
 import { AtlasView, QueueView } from './views/Queue';
-import { ImportView } from './views/Import';
 import { SettingsView } from './views/Settings';
 import { Welcome } from './views/Welcome';
 
-/** Text shared to the installed app (Android share sheet) or a ?url= bookmarklet. */
+// The reader carries pdf.js (~2 MB) — load it only when something is opened.
+const ReaderView = lazy(() => import('./views/Reader').then((m) => ({ default: m.ReaderView })));
+
+/** Text passed in the address bar, e.g. by a “Save to SortMyReadings” bookmarklet: ?url=… */
 function takeSharedText(): string | null {
   const p = new URLSearchParams(location.search);
   const shared = [p.get('url'), p.get('text'), p.get('title')].filter(Boolean).join('\n').trim();
@@ -88,9 +89,6 @@ function Connected() {
     case 'atlas':
       view = <AtlasView />;
       break;
-    case 'import':
-      view = <ImportView />;
-      break;
     case 'settings':
       view = <SettingsView />;
       break;
@@ -98,7 +96,17 @@ function Connected() {
       view = <ItemPage id={route.id} tab={route.tab} />;
       break;
     case 'read':
-      view = <ReaderView id={route.id} />;
+      view = (
+        <Suspense
+          fallback={
+            <div className="grid h-full place-items-center">
+              <Spinner />
+            </div>
+          }
+        >
+          <ReaderView id={route.id} at={route.at} />
+        </Suspense>
+      );
       break;
     default:
       view = <LibraryView node={route.node} />;

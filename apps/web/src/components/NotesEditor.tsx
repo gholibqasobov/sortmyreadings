@@ -19,6 +19,8 @@ import {
 import { searchKeymap, highlightSelectionMatches } from '@codemirror/search';
 import { tags as t } from '@lezer/highlight';
 import { useStore } from '../lib/store';
+import { go } from '../lib/router';
+import { anchorExtensions, type AnchorHandlers } from '../reader/anchors';
 
 /** Quiet markdown colors: structure is visible, but it still reads as plain text. */
 const quietMarkdown = HighlightStyle.define([
@@ -29,7 +31,7 @@ const quietMarkdown = HighlightStyle.define([
   { tag: t.emphasis, fontStyle: 'italic' },
   { tag: t.strikethrough, textDecoration: 'line-through' },
   { tag: t.quote, color: 'var(--ink-2)', fontStyle: 'italic' },
-  { tag: [t.link, t.url], color: '#1C7ED6' },
+  { tag: [t.link, t.url], color: 'var(--primary)' },
   { tag: t.monospace, color: '#C2255C' },
   { tag: [t.processingInstruction, t.meta, t.punctuation], color: 'var(--ink-3)' },
   { tag: t.list, color: 'var(--ink-2)' },
@@ -43,7 +45,7 @@ const quietTheme = EditorView.theme({
   },
   '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground':
     {
-      backgroundColor: 'color-mix(in oklab, #339af0 26%, transparent)',
+      backgroundColor: 'color-mix(in oklab, #2f6aa8 24%, transparent)',
     },
   '.cm-placeholder': { color: 'var(--ink-3)' },
 });
@@ -84,6 +86,8 @@ export interface NotesEditorProps {
   font?: 'mono' | 'serif' | 'sans';
   extensions?: Extension[];
   onReady?: (view: EditorView) => void;
+  /** What pills do when clicked. Default: open the reader at that highlight / time. */
+  handlers?: { current: AnchorHandlers };
 }
 
 export function NotesEditor({
@@ -95,8 +99,13 @@ export function NotesEditor({
   font = 'mono',
   extensions = [],
   onReady,
+  handlers,
 }: NotesEditorProps) {
   const host = useRef<HTMLDivElement>(null);
+  const fallback = useRef<AnchorHandlers>({
+    onHighlight: (hl) => go({ name: 'read', id: itemId, at: `hl-${hl}` }),
+    onTime: (t) => go({ name: 'read', id: itemId, at: `t-${t}` }),
+  });
   const view = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
@@ -124,6 +133,7 @@ export function NotesEditor({
             if (u.docChanged) onChangeRef.current(u.state.doc.toString());
           }),
           EditorView.contentAttributes.of({ spellcheck: 'true', 'aria-label': 'Notes' }),
+          ...anchorExtensions(itemId, handlers ?? fallback),
           ...extensions,
         ],
       }),

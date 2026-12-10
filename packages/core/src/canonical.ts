@@ -48,6 +48,10 @@ const TRACKING_PARAMS = new Set([
   '_hsmi',
   'hsctatracking',
   'pp',
+  'rcm',
+  'xmt',
+  'igsh',
+  's_cid',
 ]);
 
 const NEW_ARXIV = /(\d{4}\.\d{4,5})(v(\d+))?/;
@@ -133,7 +137,12 @@ export function normalizeUrl(raw: string): string {
   }
   if (u.protocol === 'http:') u.protocol = 'https:';
   const keep: [string, string][] = [];
+  // Social posts: every query parameter is share tracking (and may identify the sharer).
+  const dropAll = /(^|\.)(linkedin\.com|x\.com|twitter\.com|instagram\.com|threads\.net)$/.test(
+    u.hostname,
+  );
   for (const [k, v] of u.searchParams) {
+    if (dropAll) continue;
     const kl = k.toLowerCase();
     if (kl.startsWith('utm_') || TRACKING_PARAMS.has(kl)) continue;
     keep.push([k, v]);

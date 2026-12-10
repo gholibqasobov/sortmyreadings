@@ -69,8 +69,13 @@ export const ItemMeta = z.object({
   status: Status.default('inbox'),
   priority: z.enum(['must-read']).optional(),
   rating: z.number().min(0).max(5).optional(),
-  progress: z.object({ page: z.number(), pages: z.number().optional() }).optional(),
+  /** Where I stopped: PDF page (of pages) or video time in seconds. */
+  progress: z
+    .object({ page: z.number(), pages: z.number().optional(), time: z.number().optional() })
+    .optional(),
   addedAt: z.string(),
+  /** Last time it was opened in the reader (drives "Reading now"). */
+  openedAt: z.string().optional(),
   readAt: z.string().optional(),
   /** Spaced resurfacing: when this item was last reviewed and how many times. */
   reviewedAt: z.string().optional(),
@@ -123,6 +128,8 @@ export const Tag = z.object({
   label: z.string(),
   color: z.string(),
   group: TagGroup.default('other'),
+  /** One line saying what the tag means (shown on hover). */
+  description: z.string().optional(),
 });
 export type Tag = z.infer<typeof Tag>;
 

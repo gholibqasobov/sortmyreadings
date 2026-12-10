@@ -118,7 +118,7 @@ export function parseTags(text: string | undefined): Tag[] {
 
 export function serializeTags(tags: Tag[]): string {
   return (
-    '# Cross-cutting concepts (methods, models, content types). Keep this list short.\n' +
+    '# Cross-cutting tags: specific approaches and what a work offers. Keep this list short.\n' +
     yamlStringify({ tags: tags.map((t) => prune({ ...t })) }, YAML_OPTS)
   );
 }

@@ -38,7 +38,7 @@ export function QueueView() {
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-[920px] px-6 pt-6 pb-20">
-        <h1 className="mb-6 font-serif text-[28px] font-semibold">Reading queue</h1>
+        <h1 className="mb-6 text-[22px] font-semibold">Reading queue</h1>
         {!reading.length && !must.length && !queue.length && (
           <Empty title="Nothing queued">File things from the Inbox and they line up here.</Empty>
         )}

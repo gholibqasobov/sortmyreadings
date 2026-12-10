@@ -42,9 +42,10 @@ import {
 } from '../components/bits';
 import { PlacePicker, TagPicker } from '../components/Pickers';
 import { NotesEditor } from '../components/NotesEditor';
+import { MarksList } from '../reader/Marks';
 import { Button, GithubIcon, Spinner, Tooltip, YoutubeIcon, cx } from '../components/ui';
 
-type Tab = 'overview' | 'notes' | 'connections' | 'history';
+type Tab = 'overview' | 'notes' | 'highlights' | 'connections' | 'history';
 
 export function ItemPage({ id, tab = 'overview' }: { id: string; tab?: string | undefined }) {
   const data = useData();
@@ -71,7 +72,9 @@ export function ItemPage({ id, tab = 'overview' }: { id: string; tab?: string | 
       key={id}
       item={item}
       tab={
-        (['overview', 'notes', 'connections', 'history'].includes(tab) ? tab : 'overview') as Tab
+        (['overview', 'notes', 'highlights', 'connections', 'history'].includes(tab)
+          ? tab
+          : 'overview') as Tab
       }
     />
   );
@@ -83,7 +86,9 @@ function ItemPageInner({ item, tab }: { item: Item; tab: Tab }) {
   const dispatch = useStore((s) => s.dispatch);
   const setTab = (t: Tab) =>
     go({ name: 'item', id: item.id, ...(t !== 'overview' ? { tab: t } : {}) });
-  const notes = useData().notes.get(item.id) ?? '';
+  const data = useData();
+  const notes = data.notes.get(item.id) ?? '';
+  const marks = (data.annotations.get(item.id)?.annotations ?? []).filter((a) => a.type !== 'ink');
 
   return (
     <div className="h-full overflow-y-auto">
@@ -126,6 +131,9 @@ function ItemPageInner({ item, tab }: { item: Item; tab: Tab }) {
                     'notes',
                     `Notes${notes.trim() ? ` · ${notes.trim().split(/\s+/).length}w` : ''}`,
                   ],
+                  ...(marks.length || tab === 'highlights'
+                    ? [['highlights', `Highlights · ${marks.length}`]]
+                    : []),
                   ['connections', 'Connections'],
                   ['history', 'History'],
                 ] as [Tab, string][]
@@ -136,7 +144,7 @@ function ItemPageInner({ item, tab }: { item: Item; tab: Tab }) {
                   className={cx(
                     '-mb-px border-b-2 px-3 py-2 text-[13.5px] font-medium transition-colors',
                     tab === k
-                      ? 'border-ink text-ink'
+                      ? 'border-primary text-ink'
                       : 'border-transparent text-ink-3 hover:text-ink',
                   )}
                 >
@@ -146,8 +154,17 @@ function ItemPageInner({ item, tab }: { item: Item; tab: Tab }) {
             </div>
             {tab === 'overview' && <Overview item={item} />}
             {tab === 'notes' && (
-              <div className="min-h-[60vh] rounded-2xl bg-surface shadow-card ring-1 ring-line">
+              <div className="min-h-[60vh] rounded-md bg-surface ring-1 ring-line">
                 <NotesBox item={item} />
+              </div>
+            )}
+            {tab === 'highlights' && (
+              <div className="rounded-md bg-surface ring-1 ring-line">
+                <MarksList
+                  itemId={item.id}
+                  annotations={marks}
+                  onPick={(hl) => go({ name: 'read', id: item.id, at: `hl-${hl}` })}
+                />
               </div>
             )}
             {tab === 'connections' && <Connections item={item} />}
@@ -242,7 +259,7 @@ function Header({ item, hue }: { item: Item; hue: string }) {
             e.key === 'Enter' && (e.preventDefault(), (e.target as HTMLTextAreaElement).blur())
           }
           rows={1}
-          className="field-sizing-content w-full resize-none rounded-md bg-transparent font-serif text-[26px] leading-[1.2] font-semibold tracking-[-0.012em] outline-none hover:bg-surface-2/60 focus:bg-surface-2"
+          className="field-sizing-content w-full resize-none rounded-md bg-transparent text-[22px] leading-[1.25] font-semibold tracking-[-0.012em] outline-none hover:bg-surface-2/60 focus:bg-surface-2"
           aria-label="Title"
         />
         {item.authors.length > 0 && (
@@ -549,7 +566,7 @@ function Overview({ item }: { item: Item }) {
             void useStore.getState().engine?.flush();
           }}
           placeholder="What is it, why does it matter to you, what would you reuse? A few lines is plenty."
-          className="field-sizing-content min-h-[120px] w-full resize-none rounded-2xl bg-surface px-5 py-4 font-serif text-[16px] leading-[1.7] shadow-card ring-1 ring-line outline-none placeholder:text-ink-3 focus:ring-line-strong"
+          className="field-sizing-content min-h-[120px] w-full resize-none rounded-2xl bg-surface px-5 py-4 text-[16px] leading-[1.7] shadow-card ring-1 ring-line outline-none placeholder:text-ink-3 focus:ring-line-strong"
         />
       </section>
 
@@ -576,9 +593,7 @@ function Overview({ item }: { item: Item }) {
               className={cx('transition-transform', !absOpen && '-rotate-90')}
             />
           </button>
-          {absOpen && (
-            <p className="font-serif text-[15px] leading-[1.7] text-ink-2">{item.abstract}</p>
-          )}
+          {absOpen && <p className="text-[15px] leading-[1.7] text-ink-2">{item.abstract}</p>}
         </section>
       )}
 
@@ -767,7 +782,7 @@ function SidePanel({ item, onStatus }: { item: Item; onStatus: (s: Status) => vo
               })
             }
             trigger={
-              <button className="inline-flex h-[22px] items-center gap-1 rounded-full px-2 text-[12px] text-ink-3 ring-1 ring-line ring-inset hover:text-ink">
+              <button className="inline-flex h-[20px] items-center gap-1 rounded-sm px-1.5 text-[12px] text-ink-3 ring-1 ring-line ring-inset hover:text-ink">
                 <Plus size={11} /> Tag
               </button>
             }

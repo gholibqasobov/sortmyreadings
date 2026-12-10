@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronRight, Layers, MoreHorizontal, Plus, Star } from 'lucide-react';
+import { BookOpen, ChevronRight, Layers, MoreHorizontal, Plus, Star } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
 import { colorHex, indexTaxonomy, isWithin, nodeLabel, type TaxNodeT } from '@smr/core';
 import { useStore } from '../lib/store';
@@ -82,9 +82,11 @@ export function TaxonomyTree({ selected }: { selected?: string | undefined }) {
 
   let total = 0;
   let must = 0;
+  let reading = 0;
   for (const it of items.values()) {
     total++;
     if (it.priority === 'must-read' && it.status !== 'read') must++;
+    if (it.status === 'reading') reading++;
   }
 
   return (
@@ -96,6 +98,13 @@ export function TaxonomyTree({ selected }: { selected?: string | undefined }) {
           count={total}
           active={selected === '~all'}
           onClick={() => go({ name: 'library', node: '~all' })}
+        />
+        <SpecialRow
+          icon={<BookOpen size={14} className="text-primary" />}
+          label="Reading"
+          count={reading}
+          active={selected === '~reading'}
+          onClick={() => go({ name: 'library', node: '~reading' })}
         />
         <SpecialRow
           icon={<Star size={14} className="fill-[#FAB005] text-[#FAB005]" />}

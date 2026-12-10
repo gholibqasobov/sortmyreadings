@@ -31,16 +31,68 @@ export function starterTaxonomy(): Taxonomy {
   };
 }
 
+/**
+ * A few specific, cross-cutting tags. Tags say *how* a work does something or *what it offers*;
+ * the topic itself is already the place in the tree, so generic words ("RL", "Transformer") are avoided.
+ */
 export function starterTags(): Tag[] {
   return [
-    { id: 'transformer', label: 'Transformer', color: 'indigo', group: 'model' },
-    { id: 'diffusion', label: 'Diffusion', color: 'grape', group: 'model' },
-    { id: 'rl', label: 'RL', color: 'orange', group: 'method' },
-    { id: 'imitation', label: 'Imitation', color: 'amber', group: 'method' },
-    { id: 'self-supervised', label: 'Self-supervised', color: 'teal', group: 'method' },
-    { id: 'dataset', label: 'Dataset', color: 'sky', group: 'type' },
-    { id: 'benchmark', label: 'Benchmark', color: 'cyan', group: 'type' },
-    { id: 'survey', label: 'Survey', color: 'lime', group: 'type' },
+    {
+      id: 'self-supervised',
+      label: 'Self-supervised pretraining',
+      color: 'teal',
+      group: 'method',
+      description: 'Learns representations without labels (masking, distillation, JEPA…).',
+    },
+    {
+      id: 'learned-world-model',
+      label: 'Learned world model',
+      color: 'violet',
+      group: 'method',
+      description: 'A learned dynamics model that the agent plans or trains inside.',
+    },
+    {
+      id: 'rl-in-sim',
+      label: 'RL in simulation',
+      color: 'orange',
+      group: 'method',
+      description: 'The policy is trained with reinforcement learning in a simulator.',
+    },
+    {
+      id: 'sim2real',
+      label: 'sim2real',
+      color: 'green',
+      group: 'sim',
+      description: 'Shows transfer from simulation to a real robot or car.',
+    },
+    {
+      id: 'dataset',
+      label: 'New dataset',
+      color: 'sky',
+      group: 'type',
+      description: 'Releases a dataset others can use.',
+    },
+    {
+      id: 'benchmark',
+      label: 'Benchmark',
+      color: 'cyan',
+      group: 'type',
+      description: 'Defines tasks and metrics to compare methods.',
+    },
+    {
+      id: 'survey',
+      label: 'Survey',
+      color: 'lime',
+      group: 'type',
+      description: 'Overview of a field.',
+    },
+    {
+      id: 'toolkit',
+      label: 'Library / tool',
+      color: 'indigo',
+      group: 'type',
+      description: 'Software you can use directly.',
+    },
   ];
 }
 
@@ -89,7 +141,7 @@ function demoItems(): { item: Item; notes?: string; refs?: RefsFile }[] {
         abstract:
           'The dominant sequence transduction models are based on complex recurrent or convolutional neural networks. We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.',
         placements: ['foundations-transformers'],
-        tags: ['transformer'],
+        tags: [],
         status: 'read',
         readAt: '2026-11-03T10:00:00.000Z',
         links: [{ type: 'code', url: 'https://github.com/tensorflow/tensor2tensor', stars: 16000 }],
@@ -111,8 +163,9 @@ function demoItems(): { item: Item; notes?: string; refs?: RefsFile }[] {
         abstract:
           'We show that a pure transformer applied directly to sequences of image patches can perform very well on image classification tasks.',
         placements: ['foundations-transformers'],
-        tags: ['transformer'],
+        tags: [],
         status: 'reading',
+        openedAt: '2026-12-09T18:30:00.000Z',
         progress: { page: 4, pages: 22 },
       }),
       refs: { refs: [{ arxiv: '1706.03762' }, { arxiv: '1512.03385' }] },
@@ -185,7 +238,7 @@ function demoItems(): { item: Item; notes?: string; refs?: RefsFile }[] {
         abstract:
           'We explore building generative neural network models of popular reinforcement learning environments. Our world model can be trained quickly in an unsupervised manner to learn a compressed spatial and temporal representation of the environment.',
         placements: ['world-models-latent'],
-        tags: ['rl'],
+        tags: ['learned-world-model', 'rl-in-sim'],
         links: [{ type: 'project', url: 'https://worldmodels.github.io' }],
         status: 'read',
         readAt: '2026-11-20T10:00:00.000Z',
@@ -204,7 +257,7 @@ function demoItems(): { item: Item; notes?: string; refs?: RefsFile }[] {
         abstract:
           'Developing a general algorithm that learns to solve tasks across a wide range of applications has been a fundamental challenge in artificial intelligence. We present DreamerV3, a general algorithm that outperforms specialized methods across over 150 diverse tasks with a single configuration.',
         placements: ['world-models-latent'],
-        tags: ['rl'],
+        tags: ['learned-world-model'],
         status: 'inbox',
         suggestedPlacements: ['world-models-latent'],
       }),
@@ -275,8 +328,20 @@ export function demoFiles(): FileChange[] {
   };
   const tags: Tag[] = [
     ...starterTags(),
-    { id: 'nerf', label: 'NeRF', color: 'cyan', group: '3d' },
-    { id: '3dgs', label: '3DGS', color: 'green', group: '3d' },
+    {
+      id: 'nerf',
+      label: 'NeRF',
+      color: 'cyan',
+      group: '3d',
+      description: 'Scene as a neural radiance field.',
+    },
+    {
+      id: '3dgs',
+      label: 'Gaussian splatting',
+      color: 'green',
+      group: '3d',
+      description: 'Scene as 3D Gaussians, rasterized in real time.',
+    },
   ];
   const files: FileChange[] = [
     { path: 'library.yaml', contents: serializeYaml({ name: 'Demo library', version: 1 }) },

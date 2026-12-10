@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Check,
   Link2,
-  ListPlus,
   MapPin,
   Paperclip,
   Plus,
@@ -37,17 +36,14 @@ import { Command } from 'cmdk';
 import { Popover } from 'radix-ui';
 
 type Mode =
-  | { kind: 'empty' }
-  | { kind: 'multi'; urls: string[] }
-  | { kind: 'note'; text: string }
-  | { kind: 'link'; c: Canonical; raw: string };
+  { kind: 'empty' } | { kind: 'note'; text: string } | { kind: 'link'; c: Canonical; raw: string };
 
 function classify(text: string): Mode {
   const t = text.trim();
   if (!t) return { kind: 'empty' };
   const urls = extractUrls(t);
-  if (urls.length > 1) return { kind: 'multi', urls };
-  if (urls.length === 1) return { kind: 'link', c: canonicalize(urls[0]!), raw: urls[0]! };
+  // Several links pasted together: the first one is saved; one item per paste keeps it simple.
+  if (urls.length >= 1) return { kind: 'link', c: canonicalize(urls[0]!), raw: urls[0]! };
   const bare = extractBareArxiv(t);
   if (bare) return { kind: 'link', c: fromArxiv(bare), raw: bare };
   return { kind: 'note', text: t };
@@ -309,29 +305,7 @@ function AddFlow({ initial, onDone }: { initial: string; onDone: () => void }) {
               </li>
               <li>• GitHub repos, YouTube videos, project pages, blogs, docs</li>
               <li>• A plain thought like “plenoptic camera” becomes a concept note</li>
-              <li>• Many links at once? Paste them all — they’ll go to the Inbox for sorting</li>
             </ul>
-          </div>
-        )}
-
-        {mode.kind === 'multi' && (
-          <div className="px-5 py-6">
-            <p className="text-[14px] font-medium">Found {mode.urls.length} links.</p>
-            <p className="mt-1 text-[13px] text-ink-2">
-              Import them all into the Inbox — duplicates are merged and details are fetched in the
-              background.
-            </p>
-            <Button
-              variant="primary"
-              className="mt-4"
-              onClick={() => {
-                sessionStorage.setItem('smr.importDraft', text);
-                onDone();
-                go({ name: 'import' });
-              }}
-            >
-              <ListPlus size={15} /> Review &amp; import {mode.urls.length} links
-            </Button>
           </div>
         )}
 
@@ -367,7 +341,7 @@ function AddFlow({ initial, onDone }: { initial: string; onDone: () => void }) {
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
                         placeholder="Title"
-                        className="w-full rounded-md bg-transparent font-serif text-[18px] leading-snug font-semibold outline-none hover:bg-surface-2 focus:bg-surface-2"
+                        className="w-full rounded-md bg-transparent text-[18px] leading-snug font-semibold outline-none hover:bg-surface-2 focus:bg-surface-2"
                       />
                       <p className="mt-0.5 truncate text-[12.5px] text-ink-3">
                         {metaLine(previewItem)}
@@ -387,7 +361,7 @@ function AddFlow({ initial, onDone }: { initial: string; onDone: () => void }) {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder={noteItem(mode.text).item.title}
-                  className="w-full bg-transparent font-serif text-[17px] font-semibold outline-none placeholder:text-ink"
+                  className="w-full bg-transparent text-[17px] font-semibold outline-none placeholder:text-ink"
                 />
               </div>
             )}
@@ -557,7 +531,7 @@ function DuplicatePanel({ item, onDone }: { item: Item; onDone: () => void }) {
       <div className="flex gap-4 rounded-xl bg-surface-2 p-3">
         <Cover item={item} hue={areaHex(item, idx)} className="h-[72px] w-[116px] flex-none" />
         <div className="min-w-0 flex-1">
-          <div className="font-serif text-[16px] leading-snug font-semibold">{item.title}</div>
+          <div className="text-[16px] leading-snug font-semibold">{item.title}</div>
           <div className="mt-0.5 truncate text-[12px] text-ink-3">{metaLine(item)}</div>
           <div className="mt-2 flex flex-wrap gap-1">
             {item.placements.length ? (

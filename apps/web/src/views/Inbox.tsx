@@ -81,9 +81,6 @@ export function InboxView() {
             <Button size="sm" onClick={() => go({ name: 'library' })}>
               Open the library
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => go({ name: 'import' })}>
-              Import from Telegram
-            </Button>
           </div>
         </Empty>
       </div>
@@ -94,7 +91,7 @@ export function InboxView() {
     <div className="h-full overflow-y-auto">
       <div className="mx-auto max-w-[1180px] px-6 pt-5 pb-20 lg:px-10">
         <div className="mb-4 flex items-center gap-4">
-          <h1 className="font-serif text-[24px] font-semibold">Inbox</h1>
+          <h1 className="text-[24px] font-semibold">Inbox</h1>
           <div className="h-1.5 max-w-sm flex-1 overflow-hidden rounded-full bg-surface-3">
             <div
               className="h-full rounded-full bg-[#40C057] transition-[width] duration-500"
@@ -137,8 +134,14 @@ function Triage({
   const toast = useStore((s) => s.toast);
   const usePlace = useStore((s) => s.usePlace);
 
-  const [placements, setPlacements] = useState<string[]>(item.placements);
-  const [tags, setTags] = useState<string[]>(item.tags);
+  // A proposal that came with the item (seed import / resolver hints) starts pre-selected,
+  // so accepting it is a single Enter.
+  const [placements, setPlacements] = useState<string[]>(() =>
+    item.placements.length ? item.placements : item.suggestedPlacements.filter((p) => idx.has(p)),
+  );
+  const [tags, setTags] = useState<string[]>(() => [
+    ...new Set([...item.tags, ...item.suggestedTags.filter((t) => tagMap.has(t))]),
+  ]);
   const [must, setMust] = useState(item.priority === 'must-read');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [tagOpen, setTagOpen] = useState(false);
@@ -197,6 +200,8 @@ function Triage({
         placements: target,
         tags,
         status: 'queue',
+        suggestedPlacements: [],
+        suggestedTags: [],
         ...(must ? { priority: 'must-read' as const } : {}),
       },
       ...(must ? {} : { unset: ['priority' as const] }),
@@ -341,7 +346,7 @@ function Triage({
                 </span>
               )}
             </div>
-            <h2 className="font-serif text-[22px] leading-snug font-semibold tracking-[-0.01em]">
+            <h2 className="text-[22px] leading-snug font-semibold tracking-[-0.01em]">
               {item.title}
             </h2>
             <p className="mt-1 text-[13px] text-ink-2">{metaLine(item)}</p>
@@ -367,7 +372,7 @@ function Triage({
           </div>
         )}
         {(item.summary || item.abstract || item.description) && (
-          <p className="mx-5 mb-5 line-clamp-[8] font-serif text-[14.5px] leading-relaxed text-ink-2">
+          <p className="mx-5 mb-5 line-clamp-[8] text-[14.5px] leading-relaxed text-ink-2">
             {item.summary || item.abstract || item.description}
           </p>
         )}
