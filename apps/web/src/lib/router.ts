@@ -53,7 +53,15 @@ export function href(r: Route): string {
   }
 }
 
+let navigator: ((r: Route) => void) | null = null;
+
+/** Somewhere other than this page handles navigation (the browser extension opens the app). */
+export function setNavigator(fn: ((r: Route) => void) | null) {
+  navigator = fn;
+}
+
 export function go(r: Route) {
+  if (navigator) return navigator(r);
   const target = href(r);
   if (location.hash !== target) location.hash = target;
 }

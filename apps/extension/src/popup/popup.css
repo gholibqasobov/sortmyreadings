@@ -1,0 +1,15 @@
+@import '../../../web/src/styles.css';
+@source '../../../web/src';
+@source '..';
+
+/* A toolbar popup sizes itself to its content (at most 800 × 600). */
+html,
+body,
+#root {
+  height: auto;
+}
+body {
+  width: 560px;
+  margin: 0;
+  overflow: hidden;
+}

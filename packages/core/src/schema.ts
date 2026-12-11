@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+// The app and the extension run under a strict Content-Security-Policy (no eval), so zod's
+// compiled fast path is unavailable anyway; skip its probe, which would log a CSP violation.
+z.config({ jitless: true });
+
 /** What kind of thing an item is. Concept notes ("JEPA", "plenoptic camera") are `note`. */
 export const ItemKind = z.enum(['paper', 'repo', 'video', 'page', 'note']);
 export type ItemKind = z.infer<typeof ItemKind>;

@@ -19,6 +19,8 @@ import {
   resolveCanonical,
   suggestPlacementsForText,
   suggestTagsForText,
+  withPageHints,
+  type PageMeta,
   type Canonical,
   type Item,
   type LinkType,
@@ -73,7 +75,24 @@ export function AddDialog() {
   );
 }
 
-function AddFlow({ initial, onDone }: { initial: string; onDone: () => void }) {
+export interface AddFlowProps {
+  initial: string;
+  onDone: () => void;
+  /** What the open page says about itself (browser extension). */
+  hints?: PageMeta;
+  /** Focus the link field even when it is prefilled, so Enter saves straight away. */
+  focusInput?: boolean;
+  /** Where the item was captured, kept in its metadata. */
+  source?: string;
+}
+
+export function AddFlow({
+  initial,
+  onDone,
+  hints,
+  focusInput = false,
+  source = 'web',
+}: AddFlowProps) {
   const data = useStore((s) => s.data);
   const dispatch = useStore((s) => s.dispatch);
   const toast = useStore((s) => s.toast);
@@ -125,8 +144,10 @@ function AddFlow({ initial, onDone }: { initial: string; onDone: () => void }) {
           ...(prefs.openAlexKey ? { openAlexKey: prefs.openAlexKey } : {}),
           ...(token ? { githubToken: token } : {}),
         })
-          .then((r) => {
+          .then((res) => {
             if (ctl.signal.aborted) return;
+            // Page hints describe the page the form opened with, not a link typed later.
+            const r = hints && text === initial ? withPageHints(res, hints) : res;
             setResolved(r);
             setTitle(r.meta.title ?? '');
           })
@@ -182,7 +203,7 @@ function AddFlow({ initial, onDone }: { initial: string; onDone: () => void }) {
       placements,
       tags,
       status,
-      source: 'web',
+      source,
       ...(mustRead ? { priority: 'must-read' as const } : {}),
     } as const;
     let item: Item;
@@ -283,7 +304,7 @@ function AddFlow({ initial, onDone }: { initial: string; onDone: () => void }) {
         <Link2 size={17} className="flex-none text-ink-3" />
         <input
           ref={inputRef}
-          autoFocus={!initial}
+          autoFocus={!initial || focusInput}
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Paste a link (arXiv, GitHub, YouTube, any page), an arXiv id, or write a note…"

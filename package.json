@@ -14,10 +14,11 @@
     "build": "npm run build -w @smr/web",
     "preview": "npm run preview -w @smr/web",
     "app": "npm run build -w @smr/web -- --base=/ && npm run preview -w @smr/web -- --base=/ --port 5180 --strictPort --open",
+    "extension": "npm run build -w @smr/extension",
     "check": "npm run typecheck && npm test",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc -p packages/core --noEmit && tsc -p apps/web --noEmit",
+    "typecheck": "tsc -p packages/core --noEmit && tsc -p apps/web --noEmit && tsc -p apps/extension --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

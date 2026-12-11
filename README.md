@@ -52,6 +52,16 @@ Use **Open the demo** to try it without GitHub, or connect your data repo (below
     shown as outlines next to the papers citing them — one click adds them.
   - *Areas map*: nested circles (Area › Category › Sub-category › papers); click to zoom in.
   - Filters (area, status, tag, papers only) and forces (grouping, spacing, motion) are adjustable.
+- **Browser extension** (Chrome and Firefox) — save the page you're on without opening the app.
+  - Click the toolbar icon or press `Alt Shift S`: the same Add form as the app (place, tags,
+    must-read, a quick note), `Enter` saves straight to your repo.
+  - A green **✓** on the icon means the page is already in your library — also for a paper's
+    PDF or HTML version, and for repos or project pages attached to a paper. Click it to see where
+    it is filed.
+  - Right-click a link → *Save link to SortMyReadings*.
+  - On publisher pages it saves the paper the page names (its arXiv id or DOI); on any other page
+    it keeps the page's own title, description and picture, and spots the arXiv paper a project
+    page links to.
 - Light & dark themes, works offline, saves locally first and syncs to GitHub.
 
 ## Your data
@@ -81,20 +91,42 @@ The token stays in your browser (or only for the session), and the page may only
 api.github.com and the paper-metadata services it needs (enforced by a Content-Security-Policy).
 Optional: an [OpenAlex key](https://openalex.org/settings/api) in Settings for better venues and references.
 
+## Install the browser extension
+
+```bash
+npm run extension  # builds apps/extension/dist/chrome and apps/extension/dist/firefox
+```
+
+- **Chrome**: open `chrome://extensions`, turn on *Developer mode*, *Load unpacked* → pick
+  `apps/extension/dist/chrome`. It stays installed; after a rebuild press its reload button.
+- **Firefox**: open `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on…* → pick
+  `apps/extension/dist/firefox/manifest.json`. Firefox removes temporary add-ons when it quits; to
+  keep it, zip that folder and have it signed for free as an *unlisted* add-on on
+  addons.mozilla.org (only you get it), or use Firefox Developer Edition with
+  `xpinstall.signatures.required` set to `false`.
+
+Then click the icon and connect the same repo with a token (the same one as the app's, or a second
+one made the same way). The token is kept in the extension's own storage and only sent to GitHub.
+What it can see: the address of your tabs, to show ✓ — checked inside the extension, never sent
+anywhere — and the title and `<meta>` tags of a page when you ask to save it. It never reads a
+page's text. “Open in the app” goes to `http://localhost:5180/` (changeable in its settings).
+
 ## Develop
 
 ```bash
 npm run dev        # http://localhost:5173 with live reload
-npm run check      # typecheck + core unit tests
+npm run check      # typecheck + unit tests
 npm run build
+npm run extension  # build the browser extension
 ```
 
 `packages/core` holds everything that isn’t UI: schema, link canonicalisation, metadata resolvers,
 the GitHub store + sync engine, citation graph and search. `apps/web` is the React app;
 `apps/web/src/reader` is the PDF / video reader (pdf.js) and `apps/web/src/atlas` the graph and
-map (force-graph, d3-hierarchy); both load only when opened.
+map (force-graph, d3-hierarchy); both load only when opened. `apps/extension` is the browser
+extension: its popup reuses the app's Add form and sync engine, and a small background script keeps
+the ✓ badge current.
 
 ## Roadmap
 
-- **Capture from the browser** — Chrome / Firefox extension with a “✓ saved” badge.
 - **Recall** — spaced resurfacing, export to BibTeX / Markdown.

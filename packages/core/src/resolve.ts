@@ -36,11 +36,21 @@ export interface Resolved {
 
 const UA_HEADERS: Record<string, string> = { Accept: 'application/json' };
 
+/**
+ * Drop onclick="…" and friends from fetched pages before parsing. Reading metadata never needs
+ * them, and under the app's strict Content-Security-Policy merely parsing them logs violations.
+ */
+export function stripInlineHandlers(html: string): string {
+  return html.replace(/<[a-z][^>]*>/gi, (tag) =>
+    tag.replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, ''),
+  );
+}
+
 function htmlParser(opts: ResolveOptions): (html: string) => Document {
   if (opts.parseHtml) return opts.parseHtml;
   if (typeof DOMParser !== 'undefined') {
     const p = new DOMParser();
-    return (html) => p.parseFromString(html, 'text/html');
+    return (html) => p.parseFromString(stripInlineHandlers(html), 'text/html');
   }
   throw new Error('No HTML parser available');
 }
@@ -489,12 +499,17 @@ function safeUrl(u: string): URL | undefined {
   }
 }
 
-/** Read <title>, og:* and arXiv links from an HTML page (also used by the extension). */
-export function readPageMeta(
-  html: string,
-  pageUrl: string,
-  opts: ResolveOptions = {},
-): { meta: Partial<ItemMeta>; paperHint?: string } {
+export interface PageMeta {
+  meta: Partial<ItemMeta>;
+  /** Canonical id of the arXiv paper the page links to (project pages). */
+  paperHint?: string;
+  /** Identifiers publishers put in <meta> tags (citation_doi, citation_arxiv_id, …). */
+  doi?: string;
+  arxiv?: string;
+}
+
+/** Read <title>, og:* / citation_* tags and arXiv links from an HTML page (also used by the extension). */
+export function readPageMeta(html: string, pageUrl: string, opts: ResolveOptions = {}): PageMeta {
   const doc = htmlParser(opts)(html);
   const metaTag = (sel: string) => doc.querySelector(sel)?.getAttribute('content') ?? undefined;
   const title =
@@ -524,7 +539,39 @@ export function readPageMeta(
     ...(image ? { thumbnail: new URL(image, pageUrl).toString() } : {}),
     ...(authors.length ? { authors } : {}),
   };
-  return { meta, ...(paperHint ? { paperHint } : {}) };
+  const doi = (
+    metaTag('meta[name="citation_doi" i]') ??
+    metaTag('meta[name="prism.doi" i]') ??
+    metaTag('meta[name="dc.identifier" i]')
+  )?.match(/10\.\d{4,9}\/[^\s"<>]+/)?.[0];
+  const arxiv = metaTag('meta[name="citation_arxiv_id" i]')?.match(/\d{4}\.\d{4,5}/)?.[0];
+  return {
+    meta,
+    ...(paperHint ? { paperHint } : {}),
+    ...(doi ? { doi } : {}),
+    ...(arxiv ? { arxiv } : {}),
+  };
+}
+
+/**
+ * Fill in what a resolver could not find from what the open page itself says (the browser
+ * extension reads the live page, which the app cannot fetch). Never overrides real metadata —
+ * only a placeholder title (host + path) gives way to the page's own.
+ */
+export function withPageHints(r: Resolved, page: Pick<PageMeta, 'meta' | 'paperHint'>): Resolved {
+  const meta = { ...r.meta };
+  if (page.meta.title && (meta.enrich === 'pending' || !meta.title)) {
+    meta.title = page.meta.title;
+    delete meta.enrich;
+  }
+  fill(meta, page.meta);
+  const used = Object.keys(page.meta).length > 0;
+  return {
+    ...r,
+    meta,
+    ...(!r.paperHint && page.paperHint ? { paperHint: page.paperHint } : {}),
+    sources: used && !r.sources.includes('the page') ? [...r.sources, 'the page'] : r.sources,
+  };
 }
 
 /** Resolve any canonical link. Never throws; returns at least a title. */
