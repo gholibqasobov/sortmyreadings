@@ -12,6 +12,7 @@ import {
   Plus,
   RefreshCw,
   Trash2,
+  Network,
   Quote,
 } from 'lucide-react';
 import { DropdownMenu, Popover } from 'radix-ui';
@@ -883,6 +884,9 @@ function Connections({ item }: { item: Item }) {
 
   return (
     <div className="space-y-7">
+      <Button size="sm" variant="ghost" onClick={() => go({ name: 'atlas', around: item.id })}>
+        <Network size={13} /> See it in the Atlas
+      </Button>
       <ConnList
         title="Builds on (in your library)"
         items={cites}

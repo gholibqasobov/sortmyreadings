@@ -178,6 +178,12 @@ function Palette({ close }: { close: () => void }) {
               fn: () => go({ name: 'atlas' }),
             },
             {
+              k: 'atlas-map',
+              label: 'Atlas — areas map',
+              icon: <Orbit size={15} />,
+              fn: () => go({ name: 'atlas', view: 'map' }),
+            },
+            {
               k: 'theme',
               label: `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`,
               icon: <Moon size={15} />,

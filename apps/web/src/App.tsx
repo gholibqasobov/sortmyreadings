@@ -10,11 +10,12 @@ import { Spinner } from './components/ui';
 import { LibraryView } from './views/Library';
 import { InboxView } from './views/Inbox';
 import { ItemPage } from './views/ItemPage';
-import { AtlasView, QueueView } from './views/Queue';
+import { QueueView } from './views/Queue';
 import { SettingsView } from './views/Settings';
 import { Welcome } from './views/Welcome';
 
 // The reader carries pdf.js (~2 MB) — load it only when something is opened.
+const AtlasView = lazy(() => import('./atlas/Atlas').then((m) => ({ default: m.AtlasView })));
 const ReaderView = lazy(() => import('./views/Reader').then((m) => ({ default: m.ReaderView })));
 
 /** Text passed in the address bar, e.g. by a “Save to SortMyReadings” bookmarklet: ?url=… */
@@ -87,7 +88,11 @@ function Connected() {
       view = <QueueView />;
       break;
     case 'atlas':
-      view = <AtlasView />;
+      view = (
+        <Suspense fallback={<Loading />}>
+          <AtlasView view={route.view} {...(route.around ? { around: route.around } : {})} />
+        </Suspense>
+      );
       break;
     case 'settings':
       view = <SettingsView />;
@@ -97,13 +102,7 @@ function Connected() {
       break;
     case 'read':
       view = (
-        <Suspense
-          fallback={
-            <div className="grid h-full place-items-center">
-              <Spinner />
-            </div>
-          }
-        >
+        <Suspense fallback={<Loading />}>
           <ReaderView id={route.id} at={route.at} />
         </Suspense>
       );
@@ -121,5 +120,13 @@ function Connected() {
       <AddDialog />
       <CommandPalette />
     </>
+  );
+}
+
+function Loading() {
+  return (
+    <div className="grid h-full place-items-center">
+      <Spinner />
+    </div>
   );
 }

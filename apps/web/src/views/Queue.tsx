@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
-import { Orbit } from 'lucide-react';
 import type { Item } from '@smr/core';
-import { useData, useEdges, useTagMap, useTaxIndex } from '../lib/hooks';
+import { useData, useTagMap, useTaxIndex } from '../lib/hooks';
 import { ItemRow } from '../components/ItemCard';
 import { Empty } from '../components/bits';
 
@@ -52,23 +51,3 @@ export function QueueView() {
 }
 
 const byAdded = (a: Item, b: Item) => a.addedAt.localeCompare(b.addedAt);
-
-export function AtlasView() {
-  const data = useData();
-  const edges = useEdges(data);
-  const papers = [...data.items.values()].filter((i) => i.kind === 'paper').length;
-  const linked = new Set(edges.flatMap((e) => [e.source, e.target])).size;
-  return (
-    <div className="grid h-full place-items-center">
-      <Empty title="The Atlas is being drawn" icon={<Orbit size={22} />}>
-        Your papers will float here, joined by citation ropes and grouped by area.
-        <br />
-        Already found{' '}
-        <b className="text-ink">
-          {edges.filter((e) => e.kind === 'cites').length} citation links
-        </b>{' '}
-        connecting {linked} of your {papers} papers.
-      </Empty>
-    </div>
-  );
-}

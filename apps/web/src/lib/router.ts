@@ -4,7 +4,7 @@ export type Route =
   | { name: 'library'; node?: string }
   | { name: 'inbox' }
   | { name: 'queue' }
-  | { name: 'atlas' }
+  | { name: 'atlas'; view?: 'map'; around?: string }
   | { name: 'settings' }
   | { name: 'item'; id: string; tab?: string }
   | { name: 'read'; id: string; at?: string };
@@ -18,6 +18,8 @@ export function parseHash(hash: string): Route {
     case 'queue':
       return { name: 'queue' };
     case 'atlas':
+      if (a === 'map') return { name: 'atlas', view: 'map' };
+      if (a === 'around' && b) return { name: 'atlas', around: b };
       return { name: 'atlas' };
     case 'settings':
       return { name: 'settings' };
@@ -38,6 +40,12 @@ export function href(r: Route): string {
       return r.node ? `#/place/${encodeURIComponent(r.node)}` : '#/';
     case 'item':
       return `#/item/${encodeURIComponent(r.id)}${r.tab ? `/${r.tab}` : ''}`;
+    case 'atlas':
+      return r.view === 'map'
+        ? '#/atlas/map'
+        : r.around
+          ? `#/atlas/around/${encodeURIComponent(r.around)}`
+          : '#/atlas';
     case 'read':
       return `#/read/${encodeURIComponent(r.id)}${r.at ? `/${encodeURIComponent(r.at)}` : ''}`;
     default:

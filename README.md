@@ -43,6 +43,15 @@ Use **Open the demo** to try it without GitHub, or connect your data repo (below
   - YouTube videos play beside your notes; `Alt T` inserts a clickable `▶ 12:34` time.
 - **Notes** — a quiet, gedit-like plain-text editor (Markdown). Paste or drop pictures, `[[` to
   link another paper.
+- **Atlas** — see the whole library at once.
+  - *Citations*: papers float as small sheets, grouped by area, joined by curved links; dots flow
+    from a paper toward the earlier work it builds on. Bigger sheets are cited by more of your
+    papers. Hover to see a paper's neighbours, click for details, double-click to open.
+  - *Around it*: the papers within one or two links of any item (button on its Connections tab).
+  - *Unsaved papers you keep citing*: papers cited by 2, 3 or 4+ of yours that you haven't saved,
+    shown as outlines next to the papers citing them — one click adds them.
+  - *Areas map*: nested circles (Area › Category › Sub-category › papers); click to zoom in.
+  - Filters (area, status, tag, papers only) and forces (grouping, spacing, motion) are adjustable.
 - Light & dark themes, works offline, saves locally first and syncs to GitHub.
 
 ## Your data
@@ -82,10 +91,10 @@ npm run build
 
 `packages/core` holds everything that isn’t UI: schema, link canonicalisation, metadata resolvers,
 the GitHub store + sync engine, citation graph and search. `apps/web` is the React app;
-`apps/web/src/reader` is the PDF / video reader (pdf.js, loaded only when you open something).
+`apps/web/src/reader` is the PDF / video reader (pdf.js) and `apps/web/src/atlas` the graph and
+map (force-graph, d3-hierarchy); both load only when opened.
 
 ## Roadmap
 
-- **Atlas** — floating citation graph (papers joined by ropes, grouped by area) and an area map.
 - **Capture from the browser** — Chrome / Firefox extension with a “✓ saved” badge.
 - **Recall** — spaced resurfacing, export to BibTeX / Markdown.

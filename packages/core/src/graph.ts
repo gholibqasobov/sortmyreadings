@@ -86,45 +86,96 @@ export function citationEdges(data: LibraryData, opts: { mentions?: boolean } = 
   return [...edges.values()];
 }
 
-/** Papers referenced by many library items but not saved yet (by arXiv id / title). */
-export function frontier(
-  data: LibraryData,
-  minCount = 3,
-): { key: string; title?: string; arxiv?: string; count: number; citedBy: string[] }[] {
+export interface FrontierPaper {
+  key: string;
+  title?: string;
+  arxiv?: string;
+  doi?: string;
+  count: number;
+  citedBy: string[];
+}
+
+/**
+ * Papers referenced by several library items but not saved yet. The same paper can appear in
+ * reference lists with an arXiv id, a DOI or only a title, so entries sharing any of those merge.
+ */
+export function frontier(data: LibraryData, minCount = 3): FrontierPaper[] {
   const match = refMatcher(data);
-  const counts = new Map<
-    string,
-    { key: string; title?: string; arxiv?: string; citedBy: Set<string> }
-  >();
+  interface Group {
+    keys: string[];
+    titles: string[];
+    arxiv?: string;
+    doi?: string;
+    citedBy: Set<string>;
+    dead?: boolean;
+  }
+  const byKey = new Map<string, Group>();
+  const groups: Group[] = [];
+  const absorb = (into: Group, from: Group) => {
+    for (const k of from.keys) {
+      into.keys.push(k);
+      byKey.set(k, into);
+    }
+    into.titles.push(...from.titles);
+    into.arxiv ??= from.arxiv;
+    into.doi ??= from.doi;
+    for (const c of from.citedBy) into.citedBy.add(c);
+    from.dead = true;
+  };
   for (const [id, file] of data.refs) {
+    if (!data.items.has(id)) continue;
     for (const r of file.refs) {
       if (match(r)) continue;
-      const key = r.arxiv
-        ? `arxiv:${r.arxiv}`
-        : r.doi
-          ? `doi:${r.doi}`
-          : r.title
-            ? `title:${normTitle(r.title)}`
-            : '';
-      if (!key) continue;
-      const e = counts.get(key) ?? {
-        key,
-        ...(r.title ? { title: r.title } : {}),
-        ...(r.arxiv ? { arxiv: r.arxiv } : {}),
-        citedBy: new Set<string>(),
-      };
-      e.citedBy.add(id);
-      counts.set(key, e);
+      const nt = r.title ? normTitle(r.title) : '';
+      const keys = [
+        r.arxiv ? `arxiv:${r.arxiv}` : '',
+        r.doi ? `doi:${r.doi.toLowerCase()}` : '',
+        nt.split(' ').length >= 3 ? `title:${nt}` : '',
+      ].filter(Boolean);
+      if (!keys.length) continue;
+      let g: Group | undefined;
+      for (const k of keys) {
+        const h = byKey.get(k);
+        if (!h || h === g) continue;
+        if (g) absorb(g, h);
+        else g = h;
+      }
+      if (!g) {
+        g = { keys: [], titles: [], citedBy: new Set() };
+        groups.push(g);
+      }
+      for (const k of keys)
+        if (byKey.get(k) !== g) {
+          g.keys.push(k);
+          byKey.set(k, g);
+        }
+      if (r.title) g.titles.push(r.title);
+      if (r.arxiv) g.arxiv ??= r.arxiv;
+      if (r.doi) g.doi ??= r.doi;
+      g.citedBy.add(id);
     }
   }
-  return [...counts.values()]
-    .filter((e) => e.citedBy.size >= minCount)
-    .map((e) => ({
-      key: e.key,
-      ...(e.title ? { title: e.title } : {}),
-      ...(e.arxiv ? { arxiv: e.arxiv } : {}),
-      count: e.citedBy.size,
-      citedBy: [...e.citedBy],
-    }))
-    .sort((a, b) => b.count - a.count);
+  // Prefer a capitalised title; among similar lengths the most Title-Cased one, otherwise the
+  // shorter (long ones tend to be whole citation strings).
+  const caps = (t: string) => t.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).length;
+  const bestTitle = (ts: string[]) =>
+    [...ts].sort(
+      (a, b) =>
+        Number(/[A-Z]/.test(b)) - Number(/[A-Z]/.test(a)) ||
+        (Math.abs(a.length - b.length) > 10 ? a.length - b.length : caps(b) - caps(a)),
+    )[0];
+  return groups
+    .filter((g) => !g.dead && g.citedBy.size >= minCount)
+    .map((g) => {
+      const title = bestTitle(g.titles);
+      return {
+        key: g.keys.find((k) => k.startsWith('arxiv:')) ?? g.keys[0]!,
+        ...(title ? { title } : {}),
+        ...(g.arxiv ? { arxiv: g.arxiv } : {}),
+        ...(g.doi ? { doi: g.doi } : {}),
+        count: g.citedBy.size,
+        citedBy: [...g.citedBy],
+      };
+    })
+    .sort((a, b) => b.count - a.count || (a.title ?? a.key).localeCompare(b.title ?? b.key));
 }

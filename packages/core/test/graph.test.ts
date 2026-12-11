@@ -71,3 +71,28 @@ describe('citationEdges', () => {
     expect(frontier(d, 1)[0]!.arxiv).toBe('9999.99999');
   });
 });
+
+describe('frontier', () => {
+  it('merges the same unsaved paper cited by arXiv id, DOI or only by title', () => {
+    const d = buildData(emptyBase());
+    for (const k of ['a', 'b', 'c', 'd'])
+      applyOp(d, op({ t: 'item.add', item: mk(`arxiv-${k}`, `Paper ${k} about robots`) }));
+    const refs = {
+      'arxiv-a': [{ arxiv: '1706.03762', title: 'Attention is all you need' }],
+      'arxiv-b': [{ title: 'Attention Is All You Need' }],
+      'arxiv-c': [{ doi: '10.5555/attn', title: 'attention is all you need' }],
+      'arxiv-d': [{ doi: '10.5555/ATTN' }, { title: 'Something cited once only here' }],
+    };
+    for (const [id, list] of Object.entries(refs))
+      applyOp(d, op({ t: 'refs.set', id, data: { refs: list } }));
+    const f = frontier(d, 2);
+    expect(f).toHaveLength(1);
+    expect(f[0]).toMatchObject({
+      key: 'arxiv:1706.03762',
+      arxiv: '1706.03762',
+      doi: '10.5555/attn',
+      title: 'Attention Is All You Need',
+      count: 4,
+    });
+  });
+});
